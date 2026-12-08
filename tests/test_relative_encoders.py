@@ -46,14 +46,14 @@ class RelativeEncoderTest(unittest.TestCase):
             self.script = runpy.run_path(str(SOURCE / 'device_SMCMixerRelative.py'))
         return self.script['OnControlChange']
 
-    def turn(self, value, cc=102, channel=1):
+    def turn(self, value, cc=110, channel=1):
         event = SimpleNamespace(status=0xB0 | (channel - 1), data1=cc, data2=value,
                                 port=99, handled=False)
         self.handler(event)
         return event
 
     def test_all_eight_ccs_use_their_own_current_link(self):
-        values = {cc: 0.25 for cc in range(102, 110)}
+        values = {cc: 0.25 for cc in range(110, 118)}
         self.device.findEventID.side_effect = lambda control, flags: control[2]
         self.device.getLinkedValue.side_effect = values.__getitem__
         self.apply.side_effect = lambda event_id, value, flags: values.update({event_id: value / 10000})
@@ -87,7 +87,8 @@ class RelativeEncoderTest(unittest.TestCase):
         self.device.findEventID.assert_called_once_with((256 << 22) | (15 << 16) | 127, 1)
 
     def test_other_channels_ccs_and_values_keep_normal_host_routing(self):
-        for event in (self.turn(65, cc=16), self.turn(65, channel=2), self.turn(64)):
+        for event in (self.turn(65, cc=16), self.turn(65, cc=109), self.turn(65, cc=118),
+                      self.turn(65, channel=2), self.turn(64)):
             self.assertFalse(event.handled)
         self.device.findEventID.assert_not_called()
         self.apply.assert_not_called()
