@@ -1,34 +1,37 @@
-# M-VAVE SMC-Mixer в FL Studio — относительные энкодеры в CC Mode
+**English** · [Русский](README.ru.md)
 
-Профиль **SMC-Mixer CC Relative Encoders** позволяет привязать восемь ручек SMC-Mixer через **Link to controller**. Каждый щелчок CW-энкодера меняет текущее значение параметра на один шаг. Если между поворотами изменить значение мышью, следующий шаг начнётся с нового положения.
+# M-VAVE SMC-Mixer relative encoders in FL Studio
 
-## Установка
+Use all eight SMC-Mixer encoders in **CC Mode** with FL Studio’s **Link to controller**. Each detent adjusts the linked parameter from its current value. If you move the parameter with the mouse between turns, the next detent starts from the new position.
 
-1. Скачайте [ZIP с двумя `.py`](install/SMC-Mixer-CC-Relative-Encoders.zip). Для Windows x64 доступен [ZIP с защитой от одновременного ввода мышью и энкодером](install/SMC-Mixer-CC-Relative-Encoders-Win64.zip). На странице архива в GitHub нажмите **Download raw file**.
-2. В FL Studio откройте **Options → File settings** и посмотрите **User data folder**. Распакуйте папку `SMC-Mixer CC Relative Encoders` из ZIP в `<User data folder>\Settings\Hardware`. Файл `device_SMCMixerRelative.py` должен лежать непосредственно в папке профиля. При смене сборки предварительно вынесите старую папку из `Settings\Hardware`, чтобы сохранить настройки и исключить загрузку старого `.pyd`.
-3. Переведите SMC-Mixer в **CC Mode**. В редакторе SMC-Mixer установите для восьми ручек режим **CW**, значение влево `63` и вправо `65`. Скрипт ожидает MIDI-канал **1** и CC **110–117** по порядку от K1 до K8. Свою карту можно задать в `SMCMixerRelativeSettings.py`.
-4. Перезапустите FL Studio. В **Options → MIDI settings** (`F10`) выберите вход SMC-Mixer, включите **Enable** и установите **Controller type → SMC-Mixer CC Relative Encoders (user)**. Сохраните прежний номер **Port**, если он уже назначен, или задайте свободный порт (`0–255`).
-5. Для первого прогона добавьте **Fruity Balance**. Щёлкните правой кнопкой по **Volume → Link to controller**, оставьте **Mapping formula → Default**, включите **Auto Detect** и поверните K1. Если потребуется, задайте **Port**, **Chan** и **Ctrl** вручную. Поставьте Volume мышью примерно на четверть, сделайте шаг вправо, затем поставьте примерно на три четверти и сделайте шаг влево. Потом привяжите остальные ручки. Для VST можно подвигать параметр и выбрать **Tools → Last tweaked → Link to controller**.
+## Install and link
 
-Для возврата к управлению микшером переключите SMC-Mixer в Mackie Mode и выберите штатный **Mackie Control Universal** в **Controller type**. Профиль выбирается в FL Studio отдельно от режима на SMC-Mixer.
+1. Download the [Python-only ZIP](install/SMC-Mixer-CC-Relative-Encoders.zip) or the [Windows x64 ZIP with mouse-drag protection](install/SMC-Mixer-CC-Relative-Encoders-Win64.zip). On the GitHub file page, select **Download raw file**.
+2. In FL Studio, find **User data folder** under **Options → File settings**. Extract the entire `SMC-Mixer CC Relative Encoders` folder into `Settings/Hardware` inside that folder. Place `device_SMCMixerRelative.py` directly inside the profile folder. When switching builds, move the previous folder out of `Settings/Hardware` first to preserve your settings and avoid loading a leftover module.
+3. Put the SMC-Mixer in **CC Mode**. Set K1–K8 to **CW** on MIDI channel **1**, with CC numbers **110–117** in order. Set the value sent when turning left to **63** and the value sent when turning right to **65**.
+4. Restart FL Studio. Under **Options → MIDI settings** (F10), enable the SMC-Mixer input and select **SMC-Mixer CC Relative Encoders (user)** as the controller type. Keep its assigned MIDI port or choose an unused port from 0 to 255.
+5. For a quick test, add **Fruity Balance**, right-click **Volume**, and choose **Link to controller**. Keep the **Default** mapping formula, enable **Auto Detect**, and turn K1. You can also enter **Port**, **Chan**, and **Ctrl** manually. Move Volume to about 25% with the mouse and turn the encoder one step right. Then move it to about 75% and turn one step left. For a VST parameter, move it with the mouse and choose **Tools → Last tweaked → Link to controller**.
 
-[Установка MIDI-скриптов FL Studio](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm#script_files) · [Привязка параметров, включая VST](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/automation_linking.htm)
+To return to mixer control, switch the hardware to Mackie Mode and select the factory **Mackie Control Universal** controller type in FL Studio.
 
-## Своя карта CC и диагностика
+[FL Studio MIDI script installation](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm#script_files) · [Linking MIDI controls and VST parameters](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/automation_linking.htm)
 
-В `SMCMixerRelativeSettings.py` ключ `(канал, CC)` использует номера каналов от 1 до 16. Значение `(влево, вправо)` содержит два разных числа от 0 до 127 в порядке вращения. Например, для ручки на канале 2 с CC 21, которая посылает `127` влево и `0` вправо, добавьте `(2, 21): (127, 0)` в `ENCODERS`. Для каждой ручки выделите свою пару канал/CC. Фейдерам и кнопкам на том же канале назначьте другие номера CC.
+## Custom mappings and diagnostics
 
-- `STEP_RESOLUTION` задаёт чувствительность. Уменьшите `1 / 127`, если нужен более мелкий шаг.
-- `LOG_RAW_CC = True` печатает входные `ch`, `cc` и `value` в **View → Script output**. Поверните каждую ручку в обе стороны, чтобы снять её карту. `LOG_STEPS = True` показывает найденную привязку, направление и значения до и после шага. После правок перезагрузите MIDI-скрипт или FL Studio.
-- При успешной загрузке появится `SMCREL init`. Строка `no link` при включённом `LOG_STEPS` означает, что FL Studio не вернула проектную привязку с формулой Default для этой комбинации порт/канал/CC. Проверьте номер порта и настройки в **Link to controller**.
-- В сборке Windows строка `mouse_guard='win32'` подтверждает загрузку модуля для 64-битного CPython 3.12–3.15. Пока основная кнопка мыши нажата, скрипт пропускает шаги уже привязанных энкодеров. Следующий шаг после отпускания применяется сразу. Сборка с двумя `.py` тоже читает текущее значение на каждом шаге. Модуль взят без изменений из проекта MiniLab 3. [Исходник модуля и проверенная версия](https://github.com/dusk-a-stone-throw/minilab-3-fl-studio-relative-encoders/tree/547a95b525d5e2a064970b29ac5e9fd062138a85/native)
+Edit `ENCODERS` in `SMCMixerRelativeSettings.py`. Each `(channel, CC)` key maps to two distinct MIDI values in `(left, right)` order. For example, use `(2, 21): (127, 0)` for channel 2, CC 21, with 127 sent left and 0 sent right. Give every encoder its own channel/CC pair and keep faders and buttons off those pairs.
 
-## Как работает исправление
+- Reduce `STEP_RESOLUTION` from its default of `1 / 127` for smaller steps.
+- Enable `LOG_RAW_CC` to see the MIDI channel, CC number, and value in **View → Script output**. Enable `LOG_STEPS` to see step direction and parameter values before and after each step. Reload the MIDI script or restart FL Studio after editing the settings.
+- Look for `SMCREL init` to confirm that the script loaded. If the step log says `no link`, verify the input port, channel, CC, and **Default** mapping in **Link to controller**.
 
-Штатный MackieCU читает CC 16–23 на MIDI-канале 1 как V-Pot. В его кодировке `63` даёт шаг `+63`, а `65` даёт `−1`. Свободные CC, например 110–117, проходят в обычную обработку FL Studio. При абсолютной привязке значения `63` и `65` попадают примерно в середину диапазона параметра.
+## Mouse-drag protection
 
-Профиль SMC-Mixer сопоставляет два заданных байта с шагами `−1` и `+1`. Он ищет привязку по порту, каналу и CC, читает текущее значение и применяет шаг через MIDI Scripting API. Флаг `REC_UpdateControl` обновляет положение ручки на экране. Непривязанные энкодеры остаются доступны для Auto Detect, а остальные CC и сообщения обрабатывает FL Studio. Этот путь ранее проверили на MiniLab 3 с **Fruity Balance Volume** и **Vital Oscillator 1 Pan**. Для SMC-Mixer тесты используют имитацию API, а прогон с устройством ещё предстоит. Глобальные привязки и запись автоматизации требуют проверки в FL Studio.
+With the Python-only build, a parameter can jump when you release the mouse after turning its linked encoder during a drag. In the Windows x64 build, the bundled module discards steps while the primary mouse button is held. The first step after release uses the current value. The startup line shows `mouse_guard='win32'` when the module loads. It supports 64-bit CPython 3.12–3.15 and comes from the MiniLab 3 project. [Windows module source](https://github.com/dusk-a-stone-throw/minilab-3-fl-studio-relative-encoders/tree/547a95b525d5e2a064970b29ac5e9fd062138a85/native)
 
-[Реализация MiniLab 3](https://github.com/dusk-a-stone-throw/minilab-3-fl-studio-relative-encoders) · [Справочник MIDI Scripting API](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm#controlEvents)
+## How it works
 
-Тесты запускаются командой `python -m unittest discover -s tests -v`.
+The factory Mackie script decodes CC 16–23 on channel 1 as V-Pot messages. In that format, 63 means a step of +63 and 65 means −1. With an ordinary absolute link, CC values of 63 and 65 both place a parameter near the middle of its range.
+
+This script maps the two configured values to steps of −1 and +1. It looks up the parameter by port, channel, and CC, then applies the step to the current value through FL Studio’s MIDI Scripting API. Unlinked encoders remain available for Auto Detect. Other MIDI messages follow FL Studio’s usual handling. [MiniLab 3 implementation](https://github.com/dusk-a-stone-throw/minilab-3-fl-studio-relative-encoders) · [MIDI Scripting API](https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm#controlEvents)
+
+Encoder operation and the Windows mouse-drag fix were confirmed on an SMC-Mixer. Global links and automation recording still need testing in FL Studio. Run the tests against a mocked FL Studio API with `python -m unittest discover -s tests -v`.
